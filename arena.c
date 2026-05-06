@@ -203,57 +203,52 @@ double arena_usage_percent(const Arena *arena)
 }
 
 /* =========================================================
- *  VISUALISASI: arena_dump
- * ========================================================= */
-
-/*
- * Legenda karakter di grid:
- *   '00'          byte bernilai 0x00 (free/unused)
- *   nilai hex     byte berisi data (dialokasikan)
- *   'AB'          byte padding alignment
+ * VISUALISASI: arena_dump
+ * ========================================================= 
  */
 void arena_dump(const Arena *arena, size_t bytes_per_row)
 {
     assert(arena != NULL && "arena tidak boleh NULL");
 
-    if (bytes_per_row == 0) bytes_per_row = 16;
+    /* Default dibuat lebih lebar (32 kolom) agar tidak terlalu panjang ke bawah */
+    if (bytes_per_row == 0) bytes_per_row = 32;
 
     size_t total = arena->capacity;
 
     /* ---- Header ---- */
     printf("\n");
     printf("╔══════════════════════════════════════════════════════╗\n");
-    printf("║              ARENA MEMORY DUMP                      ║\n");
+    printf("║              ARENA MEMORY DUMP                       ║\n");
     printf("╠══════════════════════════════════════════════════════╣\n");
-    printf("║  Kapasitas    : %6zu byte(s)                        ║\n",
+    printf("║  Kapasitas    : %6zu byte(s)                         ║\n",
            arena->capacity);
-    printf("║  Terpakai     : %6zu byte(s)  (%5.1f%%)              ║\n",
+    printf("║  Terpakai     : %6zu byte(s)  (%5.1f%%)               ║\n",
            arena->used, arena_usage_percent(arena));
-    printf("║  Sisa         : %6zu byte(s)                        ║\n",
+    printf("║  Sisa         : %6zu byte(s)                         ║\n",
            arena_remaining(arena));
-    printf("║  Jml Alokasi  : %6zu                                ║\n",
+    printf("║  Jml Alokasi  : %6zu                                 ║\n",
            arena->alloc_count);
     printf("╠══════════════════════════════════════════════════════╣\n");
     printf("║  Legenda:                                            ║\n");
-    printf("║    [  00  ]  = bebas / zero                          ║\n");
-    printf("║    [ data ]  = byte terpakai (hex)                   ║\n");
-    printf("║    [  AB  ]  = padding alignment                     ║\n");
-    printf("║    [  ##  ]  = batas area terpakai                   ║\n");
+    printf("║     ..   = bebas / unused                            ║\n");
+    printf("║    [##]  = byte terpakai (hex)                       ║\n");
+    printf("║    [X]   = padding alignment                         ║\n");
+    printf("║     ||   = batas area terpakai                       ║\n");
     printf("╚══════════════════════════════════════════════════════╝\n");
 
     /* ---- Grid header kolom ---- */
     printf("\n  Offset  |");
     for (size_t col = 0; col < bytes_per_row; col++) {
-        printf(" +%02zu |", col);
+        printf(" %02zu ", col);
     }
-    printf("\n");
+    printf(" | ASCII\n");
 
     /* Garis pemisah */
     printf("----------+");
     for (size_t col = 0; col < bytes_per_row; col++) {
-        printf("-----+");
+        printf("----");
     }
-    printf("\n");
+    printf("-+--------\n");
 
     /* ---- Baris-baris grid ---- */
     for (size_t row = 0; row * bytes_per_row < total; row++) {
@@ -263,7 +258,7 @@ void arena_dump(const Arena *arena, size_t bytes_per_row)
         for (size_t col = 0; col < bytes_per_row; col++) {
             size_t idx = row_offset + col;
             if (idx >= total) {
-                printf("     |");
+                printf("    ");
                 continue;
             }
 
@@ -271,28 +266,28 @@ void arena_dump(const Arena *arena, size_t bytes_per_row)
 
             if (idx == arena->used) {
                 /* Penanda batas area terpakai */
-                printf(" [##]|");
+                printf(" || ");
             } else if (idx < arena->used) {
                 if (byte == 0xAB) {
                     /* Padding */
-                    printf(" [AB]|");
+                    printf("[X] ");
                 } else {
-                    /* Data */
-                    printf(" [%02X] |", byte);
-                    /* Koreksi: format ulang agar kolom tetap rata */
+                    /* Data dengan kurung siku */
+                    printf("[%02X]", byte);
                 }
             } else {
-                /* Area bebas */
-                printf(" [  ]|");
+                /* Area bebas dibuat sangat simpel (titik berjarak) */
+                printf(" .. ");
             }
         }
 
         /* Kolom representasi ASCII di sisi kanan */
-        printf("  ");
+        printf(" | ");
         for (size_t col = 0; col < bytes_per_row; col++) {
             size_t idx = row_offset + col;
             if (idx >= total) break;
             uint8_t byte = arena->buffer[idx];
+            
             /* Cetak karakter ASCII yang bisa dibaca, lainnya '.' */
             printf("%c", (byte >= 0x20 && byte <= 0x7E) ? (char)byte : '.');
         }
