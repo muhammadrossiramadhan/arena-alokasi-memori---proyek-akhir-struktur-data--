@@ -11,6 +11,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
+#include <stdlib.h>
+#include <time.h>
 
 /* =========================================================
  * STRUKTUR DATA
@@ -137,6 +139,87 @@ int main(void)
     }
 
     arena_stack_print(arena, &tumpukan_berkas, print_berkas, "Antrean Berkas (Setelah Proses)");
+
+    /* --- MINGGU 4 --- */
+    print_header("MINGGU 4: Eksperimen Kinerja & Analisis Arena");
+
+    /* 1. Perilaku Saat Kapasitas Penuh */
+    printf("\n[1] Eksperimen Kapasitas Penuh (OOM Handling)\n");
+    Arena *small_arena = arena_create(64);
+    printf("  -> Mengalokasikan 40 byte pada arena berkapasitas 64 byte...\n");
+    arena_alloc(small_arena, 40);
+    printf("  -> Mengalokasikan 30 byte tambahan (seharusnya gagal)...\n");
+    arena_offset_t off = arena_alloc(small_arena, 30);
+    if (off == ARENA_INVALID) {
+        printf("  -> [Berhasil] Arena menolak alokasi, mengembalikan ARENA_INVALID.\n");
+    }
+    arena_destroy(small_arena);
+
+    /* 2, 3, & 4. Malloc vs Arena, O(1) Reset, & Cache Locality */
+    printf("\n[2, 3, 4] Eksperimen Benchmark: Malloc vs Arena (1 Juta Elemen)\n");
+    size_t N = 1000000;
+    typedef struct { int data[4]; } BenchNode; /* 16 bytes per elemen */
+    
+    clock_t start, end;
+    double t_malloc_alloc, t_malloc_trav, t_malloc_free;
+    double t_arena_alloc,  t_arena_trav,  t_arena_reset;
+
+    /* --- Tes Malloc Stdr --- */
+    BenchNode **ptrs = (BenchNode **)malloc(N * sizeof(BenchNode *));
+    
+    start = clock();
+    for (size_t i = 0; i < N; i++) {
+        ptrs[i] = (BenchNode *)malloc(sizeof(BenchNode));
+        ptrs[i]->data[0] = (int)i;
+    }
+    end = clock();
+    t_malloc_alloc = ((double)(end - start)) / CLOCKS_PER_SEC;
+
+    start = clock();
+    volatile long sum_malloc = 0;
+    for (size_t i = 0; i < N; i++) sum_malloc += ptrs[i]->data[0];
+    end = clock();
+    t_malloc_trav = ((double)(end - start)) / CLOCKS_PER_SEC;
+
+    start = clock();
+    for (size_t i = 0; i < N; i++) free(ptrs[i]);
+    free(ptrs);
+    end = clock();
+    t_malloc_free = ((double)(end - start)) / CLOCKS_PER_SEC;
+
+    /* --- Tes Arena Allocator --- */
+    Arena *bench_arena = arena_create(N * sizeof(BenchNode) + 1024); // Ekstra padding
+    start = clock();
+    for (size_t i = 0; i < N; i++) {
+        arena_offset_t o = arena_alloc(bench_arena, sizeof(BenchNode));
+        BenchNode *n = (BenchNode *)arena_get(bench_arena, o);
+        n->data[0] = (int)i;
+    }
+    end = clock();
+    t_arena_alloc = ((double)(end - start)) / CLOCKS_PER_SEC;
+
+    start = clock();
+    volatile long sum_arena = 0;
+    uint8_t *base = bench_arena->buffer;
+    for (size_t i = 0; i < N; i++) {
+        BenchNode *n = (BenchNode *)(base + (i * sizeof(BenchNode)));
+        sum_arena += n->data[0];
+    }
+    end = clock();
+    t_arena_trav = ((double)(end - start)) / CLOCKS_PER_SEC;
+
+    start = clock();
+    arena_reset(bench_arena);
+    end = clock();
+    t_arena_reset = ((double)(end - start)) / CLOCKS_PER_SEC;
+    arena_destroy(bench_arena);
+
+    printf("\n  [Tabel Hasil Komparasi (Detik)]\n");
+    printf("  | Operasi          | Malloc & Free | Arena Allocator |\n");
+    printf("  |------------------|---------------|-----------------|\n");
+    printf("  | Alokasi          | %9.4f s   | %9.4f s     |\n", t_malloc_alloc, t_arena_alloc);
+    printf("  | Traversal(Cache) | %9.4f s   | %9.4f s     |\n", t_malloc_trav, t_arena_trav);
+    printf("  | Pembebasan/Reset | %9.4f s   | %9.4f s     |\n", t_malloc_free, t_arena_reset);
 
     /* --- FINAL --- */
     print_header("[Statistik] Evaluasi Akhir Memori Arena");
