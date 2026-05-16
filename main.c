@@ -33,20 +33,19 @@ typedef struct {
 /* =========================================================
  * HELPER PRESENTASI DOSEN
  * ========================================================= */
-static void pause_presentation(void) {
-    printf("\n[Tekan ENTER untuk Lanjut ke Sesi Berikutnya...]");
-    /* Membersihkan sisa karakter/newline dari input (scanf) sebelumnya */
+static void clean_input_buffer(void) {
     int c;
     while ((c = getchar()) != '\n' && c != EOF) { }
-    /* Menunggu dosen/user menekan Enter */
-    getchar();
+}
 
-    /* Clear Screen Cross-Platform */
-#ifdef _WIN32
-    system("cls");
-#else
-    system("clear");
-#endif
+static void pause_presentation(void) {
+    printf("\n  " COLOR_BOLD COLOR_YELLOW "Press [ENTER] to continue..." COLOR_RESET);
+    
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF) { }
+
+    /* ANSI Escape Code: Hapus layar & kembalikan kursor ke pojok kiri atas (Sangat cepat ala Btop) */
+    printf("\x1b[2J\x1b[H");
 }
 
 /* =========================================================
@@ -56,19 +55,15 @@ static void pause_presentation(void) {
 void array_visualize(Arena *arena, ArenaArray *arr)
 {
     printf("\n");
-    printf(COLOR_CYAN "╭────────────────────────────────────────────────────────────╮\n" COLOR_RESET);
-    printf(COLOR_CYAN "│" COLOR_BOLD "                 DYNAMIC ARRAY VISUALIZATION                " COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET);
-    printf(COLOR_CYAN "├────────────────────────────────────────────────────────────┤\n" COLOR_RESET);
+    printf(COLOR_CYAN "╭───" COLOR_BOLD COLOR_GREEN "[ DYNAMIC ARRAY VISUALIZATION ]" COLOR_RESET COLOR_CYAN "──────────────────────╮\n" COLOR_RESET);
 
     size_t len = arena_array_length(arena, arr);
     ArenaArrayHeader *hdr = (ArenaArrayHeader *)arena_get(arena, arr->header_offset);
 
-    printf(COLOR_CYAN "│" COLOR_RESET "  Offset Header : " COLOR_MAGENTA "0x%04tX                                     " COLOR_CYAN "│\n" COLOR_RESET, arr->header_offset);
-    printf(COLOR_CYAN "│" COLOR_RESET "  Offset Data   : " COLOR_MAGENTA "0x%04tX                                     " COLOR_CYAN "│\n" COLOR_RESET, hdr->data_offset);
-    printf(COLOR_CYAN "│" COLOR_RESET "  Kapasitas     : " COLOR_YELLOW "%-42zu" COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET, hdr->capacity);
-    printf(COLOR_CYAN "│" COLOR_RESET "  Terisi        : " COLOR_GREEN "%-42zu" COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET, len);
-    printf(COLOR_CYAN "├────────────────────────────────────────────────────────────┤\n" COLOR_RESET);
-    printf(COLOR_CYAN "│" COLOR_BOLD COLOR_GREEN "                      [ MEMORY KONTIGU ]                    " COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_RESET "  Offset Header : " COLOR_MAGENTA "0x%04tX                                   " COLOR_CYAN "│\n" COLOR_RESET, arr->header_offset);
+    printf(COLOR_CYAN "│" COLOR_RESET "  Offset Data   : " COLOR_MAGENTA "0x%04tX                                   " COLOR_CYAN "│\n" COLOR_RESET, hdr->data_offset);
+    printf(COLOR_CYAN "│" COLOR_RESET "  Kapasitas     : " COLOR_YELLOW "%-40zu" COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET, hdr->capacity);
+    printf(COLOR_CYAN "│" COLOR_RESET "  Terisi        : " COLOR_GREEN "%-40zu" COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET, len);
     printf(COLOR_CYAN "├────────────────────────────────────────────────────────────┤\n" COLOR_RESET);
 
     for (size_t i = 0; i < len; i++) {
@@ -87,12 +82,10 @@ void array_visualize(Arena *arena, ArenaArray *arr)
 void list_visualize(Arena *arena, ArenaList *list)
 {
     printf("\n");
-    printf(COLOR_CYAN "╭────────────────────────────────────────────────────────────╮\n" COLOR_RESET);
-    printf(COLOR_CYAN "│" COLOR_BOLD "                 LINKED LIST VISUALIZATION                  " COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET);
-    printf(COLOR_CYAN "├────────────────────────────────────────────────────────────┤\n" COLOR_RESET);
-    printf(COLOR_CYAN "│" COLOR_RESET "  Offset Head : " COLOR_MAGENTA "0x%04tX                                     " COLOR_CYAN "│\n" COLOR_RESET, list->head_offset);
-    printf(COLOR_CYAN "│" COLOR_RESET "  Offset Tail : " COLOR_MAGENTA "0x%04tX                                     " COLOR_CYAN "│\n" COLOR_RESET, list->tail_offset);
-    printf(COLOR_CYAN "│" COLOR_RESET "  Panjang     : " COLOR_GREEN "%-37zu" COLOR_RESET " node " COLOR_CYAN "│\n" COLOR_RESET, list->length);
+    printf(COLOR_CYAN "╭───" COLOR_BOLD COLOR_GREEN "[ LINKED LIST VISUALIZATION ]" COLOR_RESET COLOR_CYAN "────────────────────────╮\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_RESET "  Offset Head : " COLOR_MAGENTA "0x%04tX                                   " COLOR_CYAN "│\n" COLOR_RESET, list->head_offset);
+    printf(COLOR_CYAN "│" COLOR_RESET "  Offset Tail : " COLOR_MAGENTA "0x%04tX                                   " COLOR_CYAN "│\n" COLOR_RESET, list->tail_offset);
+    printf(COLOR_CYAN "│" COLOR_RESET "  Panjang     : " COLOR_GREEN "%-35zu" COLOR_RESET " node " COLOR_CYAN "│\n" COLOR_RESET, list->length);
     printf(COLOR_CYAN "╰────────────────────────────────────────────────────────────╯\n\n" COLOR_RESET);
 
     arena_offset_t cur = list->head_offset;
@@ -133,50 +126,44 @@ void list_visualize(Arena *arena, ArenaList *list)
 void stack_visualize(Arena *arena, ArenaStack *stack)
 {
     printf("\n");
-    printf(COLOR_CYAN "╭────────────────────────────────────────────────────────────╮\n" COLOR_RESET);
-    printf(COLOR_CYAN "│" COLOR_BOLD "                    STACK VISUALIZATION                     " COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET);
-    printf(COLOR_CYAN "╰────────────────────────────────────────────────────────────╯\n\n" COLOR_RESET);
+    printf(COLOR_CYAN "╭───" COLOR_BOLD COLOR_GREEN "[ STACK VISUALIZATION ]" COLOR_RESET COLOR_CYAN "──────────────────────────────╮\n" COLOR_RESET);
+    printf(COLOR_CYAN "│                                                            │\n" COLOR_RESET);
 
     size_t top = arena_stack_get_top(arena, stack);
     ArenaStackHeader *hdr = (ArenaStackHeader *)arena_get(arena, stack->header_offset);
 
-    printf(COLOR_BOLD COLOR_MAGENTA "                 [ TOP OF STACK ]\n" COLOR_RESET);
-    printf(COLOR_MAGENTA "                        |\n" COLOR_RESET);
-    printf(COLOR_MAGENTA "                        v\n" COLOR_RESET);
-    printf(COLOR_CYAN "  .---------------------------------------------------------------.\n" COLOR_RESET);
-    printf(COLOR_CYAN "  .------------------------------------------------------------.\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_BOLD COLOR_MAGENTA "                      [ TOP OF STACK ]                      " COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_MAGENTA "                             |                              " COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_MAGENTA "                             v                              " COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET);
+    printf(COLOR_CYAN "│  ╭──────────────────────────────────────────────────────╮  │\n" COLOR_RESET);
 
     if (top == 0 || !hdr) {
-        printf(COLOR_CYAN "  |" COLOR_RED "                           (KOSONG)                            " COLOR_CYAN "|\n" COLOR_RESET);
-        printf(COLOR_CYAN "  |" COLOR_RED "                        (KOSONG)                            " COLOR_CYAN "|\n" COLOR_RESET);
+        printf(COLOR_CYAN "│  │" COLOR_RED "                      (KOSONG)                      " COLOR_CYAN "│  │\n" COLOR_RESET);
     } else {
         for (int i = (int)top - 1; i >= 0; i--) {
             Mahasiswa *m = (Mahasiswa *)arena_stack_get(arena, stack, (size_t)i);
             if (m) {
                 arena_offset_t elem_off = hdr->data_offset + (i * hdr->elem_size);
-                printf(COLOR_CYAN "  | " COLOR_YELLOW "[Idx: %02d]" COLOR_CYAN " | Off: " COLOR_MAGENTA "0x%04tX" COLOR_CYAN " | " COLOR_GREEN "%-20s" COLOR_CYAN " | IPK: " COLOR_YELLOW "%.2f" COLOR_CYAN " |\n" COLOR_RESET, i, elem_off, m->nama, m->ipk);
+                printf(COLOR_CYAN "│  │ " COLOR_YELLOW "[Idx: %02d]" COLOR_CYAN " | Off: " COLOR_MAGENTA "0x%04tX" COLOR_CYAN " | " COLOR_GREEN "%-16s" COLOR_CYAN " | IPK: " COLOR_YELLOW "%.2f" COLOR_CYAN " │  │\n" COLOR_RESET, i, elem_off, m->nama, m->ipk);
             }
-            if (i > 0) printf(COLOR_CYAN "  |---------------------------------------------------------------|\n" COLOR_RESET);
-            if (i > 0) printf(COLOR_CYAN "  |------------------------------------------------------------|\n" COLOR_RESET);
+            if (i > 0) printf(COLOR_CYAN "│  ├──────────────────────────────────────────────────────┤  │\n" COLOR_RESET);
         }
     }
-    printf(COLOR_CYAN "  '---------------------------------------------------------------'\n" COLOR_RESET);
-    printf(COLOR_CYAN "  '------------------------------------------------------------'\n" COLOR_RESET);
-    printf(COLOR_MAGENTA "                        |\n" COLOR_RESET);
-    printf(COLOR_BOLD COLOR_MAGENTA "                   [ BOTTOM ]\n" COLOR_RESET);
+    printf(COLOR_CYAN "│  ╰──────────────────────────────────────────────────────╯  │\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_MAGENTA "                             |                              " COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_BOLD COLOR_MAGENTA "                         [ BOTTOM ]                         " COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET);
+    printf(COLOR_CYAN "╰────────────────────────────────────────────────────────────╯\n" COLOR_RESET);
 }
 
 void process_batch(Arena *arena, ArenaStack *stack, int batch_size)
 {
     int batch = 1;
     printf("\n");
-    printf(COLOR_CYAN "╭────────────────────────────────────────────────────────────╮\n" COLOR_RESET);
-    printf(COLOR_CYAN "│" COLOR_BOLD "                     BATCH PROCESSING                       " COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET);
-    printf(COLOR_CYAN "├────────────────────────────────────────────────────────────┤\n" COLOR_RESET);
+    printf(COLOR_CYAN "╭───" COLOR_BOLD COLOR_GREEN "[ BATCH PROCESSING CONFIG ]" COLOR_RESET COLOR_CYAN "──────────────────────────╮\n" COLOR_RESET);
     printf(COLOR_CYAN "│" COLOR_RESET " Data diambil dari tumpukan (LIFO) sesuai Batch Size,       " COLOR_CYAN "│\n" COLOR_RESET);
     printf(COLOR_CYAN "│" COLOR_RESET " lalu dieksekusi bersamaan dalam 1 siklus processing.       " COLOR_CYAN "│\n" COLOR_RESET);
     printf(COLOR_CYAN "├────────────────────────────────────────────────────────────┤\n" COLOR_RESET);
-    printf(COLOR_CYAN "│" COLOR_RESET " Batch Size : " COLOR_YELLOW "%-46d" COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET, batch_size);
+    printf(COLOR_CYAN "│" COLOR_RESET " Batch Size Aktif : " COLOR_YELLOW "%-40d" COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET, batch_size);
     printf(COLOR_CYAN "╰────────────────────────────────────────────────────────────╯\n\n" COLOR_RESET);
 
     clock_t total_start = clock();
@@ -193,7 +180,6 @@ void process_batch(Arena *arena, ArenaStack *stack, int batch_size)
         for (int i = 0; i < items_to_pop; i++) {
             Mahasiswa temp;
             arena_stack_pop(arena, stack, &temp);
-            printf(COLOR_CYAN "│" COLOR_RESET " [Pop] " COLOR_MAGENTA "-> " COLOR_GREEN "%-44s" COLOR_CYAN "│\n" COLOR_RESET, temp.nama);
             printf(COLOR_CYAN "│" COLOR_RESET "    - " COLOR_GREEN "%-54s" COLOR_CYAN "│\n" COLOR_RESET, temp.nama);
         }
         
@@ -201,43 +187,42 @@ void process_batch(Arena *arena, ArenaStack *stack, int batch_size)
         
         /* --- Simulasi Delay (Btop-Style Braille Meter) --- */
         printf(COLOR_CYAN "│" COLOR_YELLOW " 2. Eksekusi Paralel dalam 1 siklus waktu...                " COLOR_CYAN "│\n" COLOR_RESET);
-        printf(COLOR_CYAN "│" COLOR_RESET "    CPU Load [" COLOR_BOLD COLOR_GREEN);
+        printf(COLOR_CYAN "│" COLOR_RESET "    CPU Load  [" COLOR_BOLD COLOR_GREEN);
         fflush(stdout); /* Paksa buffer mencetak teks sebelum ada newline (\n) */
-        for (int p = 0; p < 20; p++) {
+        for (int p = 0; p < 26; p++) {
             clock_t start = clock();
             /* Tunggu sekitar 0.04 detik per blok (Total ~0.8 detik) */
             while (clock() < start + (CLOCKS_PER_SEC * 4 / 100)) { } 
             printf("⣿"); /* Karakter Braille padat ala btop */
             fflush(stdout);
         }
-        printf(COLOR_RESET COLOR_CYAN "]" COLOR_GREEN " 100%% SELESAI" COLOR_RESET "          " COLOR_CYAN "│\n" COLOR_RESET);
+        printf(COLOR_RESET COLOR_CYAN "]" COLOR_GREEN " 100%%" COLOR_RESET "     " COLOR_CYAN "│\n" COLOR_RESET);
         printf(COLOR_CYAN "╰────────────────────────────────────────────────────────────╯\n\n" COLOR_RESET);
     }
 
     clock_t total_end = clock();
     double total_time = ((double)(total_end - total_start)) / CLOCKS_PER_SEC;
 
-    printf(COLOR_GREEN "╭────────────────────────────────────────────────────────────╮\n" COLOR_RESET);
-    printf(COLOR_GREEN "│" COLOR_BOLD " Total Waktu Pemrosesan : " COLOR_YELLOW "%-27.4f" COLOR_RESET " detik " COLOR_GREEN "│\n" COLOR_RESET, total_time);
-    printf(COLOR_GREEN "╰────────────────────────────────────────────────────────────╯\n" COLOR_RESET);
+    printf(COLOR_CYAN "╭───" COLOR_BOLD COLOR_GREEN "[ SUMMARY ]" COLOR_RESET COLOR_CYAN "─────────────────────────────────────────╮\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_RESET " Total Waktu Pemrosesan : " COLOR_YELLOW "%-27.4f" COLOR_RESET " detik " COLOR_CYAN "│\n" COLOR_RESET, total_time);
+    printf(COLOR_CYAN "╰────────────────────────────────────────────────────────────╯\n" COLOR_RESET);
 }
 
 /* =========================================================
- * FUNGSI UTAMA
+ * FUNGSI UTAMA PENGENDALI DEMO
  * ========================================================= */
-
 int main(void)
 {
-    printf(COLOR_CYAN "╭────────────────────────────────────────────────────────────╮\n" COLOR_RESET);
+    /* Bersihkan terminal di awal agar layaknya membuka aplikasi TUI baru */
+    printf("\x1b[2J\x1b[H");
+
+    printf(COLOR_CYAN "╭───" COLOR_BOLD COLOR_GREEN "[ INITIALIZATION ]" COLOR_RESET COLOR_CYAN "──────────────────────────────────╮\n" COLOR_RESET);
     printf(COLOR_CYAN "│" COLOR_BOLD "             PENUGASAN AKHIR STRUKTUR DATA 2026             " COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET);
     printf(COLOR_CYAN "│" COLOR_RESET "      Implementasi Struktur Data Berbasis Arena Allocator   " COLOR_CYAN "│\n" COLOR_RESET);
-    printf(COLOR_CYAN "╰────────────────────────────────────────────────────────────╯\n" COLOR_RESET);
-
+    printf(COLOR_CYAN "╰────────────────────────────────────────────────────────────╯\n\n" COLOR_RESET);
+    
     /* --- 1. INPUT KAPASITAS ARENA --- */
     size_t arena_capacity;
-    printf(COLOR_CYAN "\n╭────────────────────────────────────────────────────────────╮\n" COLOR_RESET);
-    printf(COLOR_CYAN "│" COLOR_BOLD "                   [ARENA INITIALIZATION]                   " COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET);
-    printf(COLOR_CYAN "╰────────────────────────────────────────────────────────────╯\n\n" COLOR_RESET);
     printf("Rekomendasi Arena:\n");
     printf("1. Small  : 1024 bytes\n");
     printf("2. Medium : 4096 bytes\n");
@@ -247,25 +232,22 @@ int main(void)
         printf("ERROR: Kapasitas arena tidak valid.\n");
         return 1;
     }
+    clean_input_buffer();
 
-    /* --- 2. ARENA DIBUAT --- */
     Arena *arena = arena_create(arena_capacity);
     if (!arena) return 1;
 
     printf("\n");
-    printf(COLOR_CYAN "╭────────────────────────────────────────────────────────────╮\n" COLOR_RESET);
-    printf(COLOR_CYAN "│" COLOR_BOLD "                 [MINGGU 1] ARENA ALLOCATOR                 " COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET);
+    printf(COLOR_CYAN "╭───" COLOR_BOLD COLOR_GREEN "[ MINGGU 1: ARENA ALLOCATOR ]" COLOR_RESET COLOR_CYAN "───────────────────────╮\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_RESET "  Status          : " COLOR_GREEN "Berhasil Dibuat                       " COLOR_CYAN "│\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_RESET "  Kapasitas       : " COLOR_YELLOW "%-38zu" COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET, arena->capacity);
+    printf(COLOR_CYAN "│" COLOR_RESET "  Offset Awal     : " COLOR_YELLOW "%-38zu" COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET, arena->used);
+    printf(COLOR_CYAN "│" COLOR_RESET "  Alignment       : " COLOR_YELLOW "%-38d" COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET, ARENA_ALIGNMENT);
     printf(COLOR_CYAN "╰────────────────────────────────────────────────────────────╯\n\n" COLOR_RESET);
-    printf("Arena berhasil dibuat.\n\n");
-    printf("Kapasitas Arena : %zu byte\n", arena->capacity);
-    printf("Offset Awal     : %zu byte\n", arena->used);
-    printf("Alignment       : %d byte\n", ARENA_ALIGNMENT);
 
-    /* --- 3. ARENA KOSONG DITAMPILKAN --- */
-    printf(COLOR_CYAN "\n╭────────────────────────────────────────────────────────────╮\n" COLOR_RESET);
-    printf(COLOR_CYAN "│" COLOR_BOLD "                  [ARENA MEMORY DUMP AWAL]                  " COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET);
-    printf(COLOR_CYAN "╰────────────────────────────────────────────────────────────╯\n" COLOR_RESET);
-    
+    /* Jeda & Lanjut ke Dump Awal */
+    pause_presentation();
+
     int pilihan_dump = 1;
     printf("Opsi Visualisasi Memory Dump:\n");
     printf("1. Pendek (256 byte - Fokus & Mudah Dibaca)\n");
@@ -274,6 +256,7 @@ int main(void)
     if (scanf("%d", &pilihan_dump) != 1 || (pilihan_dump != 1 && pilihan_dump != 2)) {
         pilihan_dump = 1; /* Default ke pendek jika input iseng/salah */
     }
+    clean_input_buffer();
     
     size_t dump_limit = (pilihan_dump == 2) ? 0 : 256;
     arena_dump(arena, 16, dump_limit);
@@ -301,8 +284,9 @@ int main(void)
         estimasi_aman = (arena->capacity - arena->used - 256) / (sizeof(Mahasiswa) * 2);
     }
     
-    printf("Estimasi Aman           : ±%zu mahasiswa\n\n", estimasi_aman);
-    
+    printf(COLOR_CYAN "│" COLOR_RESET "  Estimasi Aman   : " COLOR_GREEN "±%-37zu" COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET, estimasi_aman);
+    printf(COLOR_CYAN "╰────────────────────────────────────────────────────────────╯\n\n" COLOR_RESET);
+
     printf("Masukkan jumlah mahasiswa: ");
     if (scanf("%d", &jumlah_mahasiswa) != 1 || jumlah_mahasiswa <= 0) {
         printf("\n[PERINGATAN] Input tidak valid.\n");
@@ -314,10 +298,7 @@ int main(void)
         printf("=> Menggunakan sample default 3 mahasiswa agar simulasi tetap berjalan...\n");
         jumlah_mahasiswa = 3;
     }
-
-    printf(COLOR_CYAN "\n╭────────────────────────────────────────────────────────────╮\n" COLOR_RESET);
-    printf(COLOR_CYAN "│" COLOR_BOLD "                  [MINGGU 2] DYNAMIC ARRAY                  " COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET);
-    printf(COLOR_CYAN "╰────────────────────────────────────────────────────────────╯\n\n" COLOR_RESET);
+    clean_input_buffer();
 
     ArenaArray arr_mhs = arena_array_create(arena, (size_t)jumlah_mahasiswa, sizeof(Mahasiswa));
     
@@ -337,16 +318,12 @@ int main(void)
         }
     }
 
-    printf("\nJumlah Mahasiswa : %zu\n", arena_array_length(arena, &arr_mhs));
-    printf("Kapasitas Array  : %d\n", jumlah_mahasiswa);
-    printf("Ukuran Struct    : %zu byte\n\n", sizeof(Mahasiswa));
     /* Panggil visualisasi block kontigu (bergaya Stack namun Array) */
     array_visualize(arena, &arr_mhs);
 
+    pause_presentation();
+
     /* --- 5. LINKED LIST DIBUAT --- */
-    printf(COLOR_CYAN "\n╭────────────────────────────────────────────────────────────╮\n" COLOR_RESET);
-    printf(COLOR_CYAN "│" COLOR_BOLD "                   [MINGGU 2] LINKED LIST                   " COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET);
-    printf(COLOR_CYAN "╰────────────────────────────────────────────────────────────╯\n\n" COLOR_RESET);
 
     ArenaList list_mk;
     arena_list_init(&list_mk, sizeof(MataKuliah));
@@ -355,8 +332,6 @@ int main(void)
         arena_list_push_back(arena, &list_mk, &mk_data[i]);
     }
     
-    printf("\nTraversal Linked List:\n\n");
-    printf("[INFO] Nilai Offset menunjukkan posisi byte absolut data di dalam blok Arena.\n\n");
     /* Panggil visualisasi rantai node */
     list_visualize(arena, &list_mk);
 
@@ -378,45 +353,34 @@ int main(void)
     /* --- 8. VISUALISASI STACK --- */
     stack_visualize(arena, &tumpukan_berkas);
 
+    pause_presentation();
+
     /* --- 9. INPUT BATCH SIZE & BATCH PROCESSING --- */
     int batch_size;
-    printf(COLOR_CYAN "\n╭────────────────────────────────────────────────────────────╮\n" COLOR_RESET);
-    printf(COLOR_CYAN "│" COLOR_BOLD "                  [BATCH PROCESSING CONFIG]                 " COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET);
-    printf(COLOR_CYAN "╰────────────────────────────────────────────────────────────╯\n\n" COLOR_RESET);
     printf("Rekomendasi batch size: 2 - 5\n\n");
     printf("Masukkan batch size: ");
     if (scanf("%d", &batch_size) != 1 || batch_size <= 0) {
         printf("ERROR: Batch size tidak valid.\n");
         return 1;
     }
+    clean_input_buffer();
     
     process_batch(arena, &tumpukan_berkas, batch_size);
 
     /* --- 10. STATISTIK ARENA --- */
     arena_stats(arena);
-    printf("\nEstimasi Mahasiswa Tambahan:\n");
-    printf("Masih bisa menampung ±%zu mahasiswa.\n", arena_remaining(arena) / sizeof(Mahasiswa));
+    
+    pause_presentation();
 
     /* Tampilan Memory Terakhir Sebelum Dibuat Penuh */
-    printf(COLOR_CYAN "\n╭────────────────────────────────────────────────────────────╮\n" COLOR_RESET);
-    printf(COLOR_CYAN "│" COLOR_BOLD "                    [ARENA MEMORY DUMP]                     " COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET);
-    printf(COLOR_CYAN "╰────────────────────────────────────────────────────────────╯\n" COLOR_RESET);
-    
     arena_dump(arena, 16, dump_limit);
-    if (dump_limit > 0) {
-        printf(COLOR_YELLOW "\n[INFO] Dump dibatasi untuk kemudahan membaca. "
-               "Kapasitas penuh (%zu byte) akan diuji pada sesi Eksperimen Near Capacity.\n"
-               COLOR_RESET, arena->capacity);
-    }
 
     /* Jeda sebelum masuk ke tahap Eksperimen (Minggu 4) */
     pause_presentation();
 
     /* --- 11. SIMULASI NEAR CAPACITY --- */
-    printf(COLOR_CYAN "\n╭────────────────────────────────────────────────────────────╮\n" COLOR_RESET);
-    printf(COLOR_CYAN "│" COLOR_BOLD "                 [EKSPERIMEN] NEAR CAPACITY                 " COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET);
-    printf(COLOR_CYAN "╰────────────────────────────────────────────────────────────╯\n\n" COLOR_RESET);
-    printf("Arena saat ini hampir penuh.\n\n");
+    printf(COLOR_CYAN "╭───" COLOR_BOLD COLOR_GREEN "[ NEAR CAPACITY EXPERIMENT ]" COLOR_RESET COLOR_CYAN "────────────────────────╮\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_RESET " Arena saat ini hampir penuh.                               " COLOR_CYAN "│\n" COLOR_RESET);
 
     /* Manipulasi untuk membuat sisa persis 80 byte */
     size_t sisa_saat_ini = arena_remaining(arena);
@@ -424,19 +388,20 @@ int main(void)
         arena_alloc(arena, sisa_saat_ini - 80);
     }
 
-    printf("Current Offset : %zu byte\n", arena->used);
-    printf("Remaining      : %zu byte\n\n", arena_remaining(arena));
-    printf("Mencoba alloc 128 byte...\n\n");
+    printf(COLOR_CYAN "│" COLOR_RESET " Current Offset : " COLOR_YELLOW "%-40zu" COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET, arena->used);
+    printf(COLOR_CYAN "│" COLOR_RESET " Remaining      : " COLOR_YELLOW "%-40zu" COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET, arena_remaining(arena));
+    printf(COLOR_CYAN "├────────────────────────────────────────────────────────────┤\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_RESET " " COLOR_YELLOW "[!]" COLOR_RESET " Mencoba alokasi 128 byte...                            " COLOR_CYAN "│\n" COLOR_RESET);
     
     arena_offset_t oom_off = arena_alloc(arena, 128);
     if (oom_off == ARENA_INVALID) {
-        printf("\nERROR:\nArena Out Of Memory\n");
+        printf(COLOR_CYAN "│" COLOR_RESET " Result         : " COLOR_BOLD COLOR_RED "ARENA OUT OF MEMORY (SUKSES DITOLAK)" COLOR_RESET "   " COLOR_CYAN "│\n" COLOR_RESET);
     }
+    printf(COLOR_CYAN "╰────────────────────────────────────────────────────────────╯\n" COLOR_RESET);
+    
+    pause_presentation();
 
     /* --- 12. COMPARE MALLOC VS ARENA --- */
-    printf(COLOR_CYAN "\n╭────────────────────────────────────────────────────────────╮\n" COLOR_RESET);
-    printf(COLOR_CYAN "│" COLOR_BOLD "                [EKSPERIMEN] MALLOC VS ARENA                " COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET);
-    printf(COLOR_CYAN "╰────────────────────────────────────────────────────────────╯\n" COLOR_RESET);
     size_t N = 1000000;
     typedef struct { int data[4]; } BenchNode; /* 16 bytes per elemen */
     
@@ -525,7 +490,7 @@ int main(void)
     printf("Offset Sesudah Reset : %zu\n\n", arena->used);
     printf("Reset arena berhasil.\n");
 
-    /* --- 14. ARENA FREE --- */
     arena_destroy(arena);
+
     return 0;
 }

@@ -31,21 +31,21 @@ ArenaArray arena_array_create(Arena *arena, size_t capacity, size_t elem_size)
     result.header_offset = ARENA_INVALID;
 
     if (!arena || capacity == 0 || elem_size == 0) {
-        fprintf(stderr, "[array] ERROR: Parameter tidak valid.\n");
+        /* fprintf(stderr, "[array] ERROR: Parameter tidak valid.\n"); */
         return result;
     }
 
     /* 1. Alokasikan header metadata */
     arena_offset_t hdr_off = arena_alloc(arena, sizeof(ArenaArrayHeader));
     if (hdr_off == ARENA_INVALID) {
-        fprintf(stderr, "[array] ERROR: Gagal alokasi header.\n");
+        /* fprintf(stderr, "[array] ERROR: Gagal alokasi header.\n"); */
         return result;
     }
 
     /* 2. Alokasikan blok data elemen secara kontigu */
     arena_offset_t data_off = arena_alloc(arena, capacity * elem_size);
     if (data_off == ARENA_INVALID) {
-        fprintf(stderr, "[array] ERROR: Gagal alokasi blok data.\n");
+        /* fprintf(stderr, "[array] ERROR: Gagal alokasi blok data.\n"); */
         return result;
     }
 
@@ -58,9 +58,7 @@ ArenaArray arena_array_create(Arena *arena, size_t capacity, size_t elem_size)
 
     result.header_offset = hdr_off;
 
-    printf("[array] Array dibuat: capacity=%zu, elem_size=%zu byte, "
-           "header@offset=%td, data@offset=%td\n",
-           capacity, elem_size, hdr_off, data_off);
+    /* printf("[array] Array dibuat...\n"); */
 
     return result;
 }
@@ -71,12 +69,11 @@ int arena_array_push(Arena *arena, ArenaArray *arr, const void *elem)
 
     ArenaArrayHeader *hdr = get_header(arena, arr);
     if (!hdr) {
-        fprintf(stderr, "[array] ERROR: Header tidak valid.\n");
+        /* fprintf(stderr, "[array] ERROR: Header tidak valid.\n"); */
         return -1;
     }
     if (hdr->length >= hdr->capacity) {
-        fprintf(stderr, "[array] ERROR: Array penuh (%zu/%zu).\n",
-                hdr->length, hdr->capacity);
+        /* fprintf(stderr, "[array] ERROR: Array penuh...\n"); */
         return -1;
     }
 
@@ -137,14 +134,14 @@ void arena_array_print(const Arena *arena, const ArenaArray *arr,
                        void (*print_elem)(const void *), const char *label)
 {
     ArenaArrayHeader *hdr = get_header(arena, arr);
+    (void)label; /* Menghilangkan warning unused parameter */
+
     if (!hdr) {
         printf("[array] Handle tidak valid.\n");
         return;
     }
 
-    printf(COLOR_CYAN "\n╭─────────────────────────────────────────────────────╮\n" COLOR_RESET);
-    printf(COLOR_CYAN "│" COLOR_BOLD "  ARRAY: " COLOR_RESET "%-43s" COLOR_CYAN "│\n" COLOR_RESET, label ? label : "");
-    printf(COLOR_CYAN "├─────────────────────────────────────────────────────┤\n" COLOR_RESET);
+    printf(COLOR_CYAN "\n╭───" COLOR_BOLD COLOR_GREEN "[ DYNAMIC ARRAY ]" COLOR_RESET COLOR_CYAN "───────────────────────────────────╮\n" COLOR_RESET);
     printf(COLOR_CYAN "│" COLOR_RESET "  Header offset : " COLOR_MAGENTA "%-5td" COLOR_RESET COLOR_CYAN "  │  " COLOR_RESET "Data offset : " COLOR_MAGENTA "%-5td" COLOR_RESET COLOR_CYAN "      │\n" COLOR_RESET,
            arr->header_offset, hdr->data_offset);
     printf(COLOR_CYAN "│" COLOR_RESET "  Kapasitas     : " COLOR_YELLOW "%-5zu" COLOR_RESET COLOR_CYAN "  │  " COLOR_RESET "Terisi      : " COLOR_GREEN "%-5zu" COLOR_RESET COLOR_CYAN "      │\n" COLOR_RESET,

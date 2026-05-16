@@ -39,7 +39,7 @@
 Arena *arena_create(size_t capacity)
 {
     if (capacity == 0) {
-        fprintf(stderr, "[arena] ERROR: capacity tidak boleh 0.\n");
+        /* fprintf(stderr, "[arena] ERROR: capacity tidak boleh 0.\n"); */
         return NULL;
     }
 
@@ -47,7 +47,7 @@ Arena *arena_create(size_t capacity)
      * agar cache-friendly dan mengurangi fragmentasi. */
     Arena *arena = (Arena *)malloc(sizeof(Arena) + capacity);
     if (!arena) {
-        fprintf(stderr, "[arena] ERROR: malloc gagal (OOM).\n");
+        /* fprintf(stderr, "[arena] ERROR: malloc gagal (OOM).\n"); */
         return NULL;
     }
 
@@ -55,8 +55,7 @@ Arena *arena_create(size_t capacity)
     uint8_t *buffer = (uint8_t *)(arena + 1);
     arena_init(arena, buffer, capacity);
 
-    printf("[arena] Arena berhasil dibuat. Kapasitas: %zu byte(s).\n",
-           capacity);
+    /* printf("[arena] Arena berhasil dibuat...\n"); */
     return arena;
 }
 
@@ -86,7 +85,7 @@ arena_offset_t arena_alloc(Arena *arena, size_t size)
     assert(arena != NULL && "arena tidak boleh NULL");
 
     if (size == 0) {
-        fprintf(stderr, "[arena] PERINGATAN: arena_alloc dipanggil dengan size 0.\n");
+        /* fprintf(stderr, "[arena] PERINGATAN: arena_alloc size 0.\n"); */
         return ARENA_INVALID;
     }
 
@@ -95,13 +94,7 @@ arena_offset_t arena_alloc(Arena *arena, size_t size)
 
     /* Periksa apakah cukup ruang. */
     if (aligned_offset + size > arena->capacity) {
-        fprintf(stderr,
-                "[arena] ERROR: Arena penuh! "
-                "Diminta %zu byte, tersisa %zu byte (setelah alignment).\n",
-                size,
-                arena->capacity > aligned_offset
-                    ? arena->capacity - aligned_offset
-                    : 0);
+        /* fprintf(stderr, "[arena] ERROR: Arena penuh!...\n"); */
         return ARENA_INVALID;
     }
 
@@ -135,9 +128,7 @@ void *arena_get(const Arena *arena, arena_offset_t offset)
         return NULL;
     }
     if (!OFFSET_VALID(arena, offset)) {
-        fprintf(stderr,
-                "[arena] ERROR: arena_get dipanggil dengan offset tidak valid: %td\n",
-                offset);
+        /* fprintf(stderr, "[arena] ERROR: offset tidak valid...\n"); */
         return NULL;
     }
     return (void *)(arena->buffer + offset);
@@ -159,7 +150,7 @@ void arena_reset(Arena *arena)
     arena->used        = 0;
     arena->alloc_count = 0;
 
-    printf("[arena] Arena berhasil di-reset. Semua offset tidak lagi valid.\n");
+    /* printf("[arena] Arena berhasil di-reset...\n"); */
 }
 
 /* ---------------------------------------------------------
@@ -180,7 +171,7 @@ void arena_destroy(Arena *arena)
     arena->used     = 0;
 
     free(arena);  /* membebaskan struct + buffer sekaligus */
-    printf("[arena] Arena dihancurkan.\n");
+    /* printf("[arena] Arena dihancurkan.\n"); */
 }
 
 /* =========================================================
@@ -218,9 +209,8 @@ void arena_dump(const Arena *arena, size_t bytes_per_row, size_t limit_bytes)
 
     /* ---- Header ---- */
     printf("\n");
-    printf(COLOR_CYAN "╭──────────────────────────────────────────────────────╮\n" COLOR_RESET);
-    printf(COLOR_CYAN "│" COLOR_BOLD "              ARENA MEMORY DUMP                       " COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET);
-    printf(COLOR_CYAN "├──────────────────────────────────────────────────────┤\n" COLOR_RESET);
+    printf(COLOR_CYAN "╭───" COLOR_BOLD COLOR_GREEN "[ ARENA MEMORY DUMP ]" COLOR_RESET COLOR_CYAN "──────────────────────────────╮\n" COLOR_RESET);
+    printf(COLOR_CYAN "│                                                      │\n" COLOR_RESET);
     printf(COLOR_CYAN "│" COLOR_RESET "  Kapasitas    : " COLOR_YELLOW "%6zu byte(s)" COLOR_RESET COLOR_CYAN "                         │\n" COLOR_RESET,
            arena->capacity);
     printf(COLOR_CYAN "│" COLOR_RESET "  Terpakai     : " COLOR_GREEN "%6zu byte(s)" COLOR_RESET "  (%5.1f%%)" COLOR_CYAN "               │\n" COLOR_RESET,
@@ -314,13 +304,20 @@ void arena_stats(const Arena *arena)
         efficiency = ((double)arena->used / arena->capacity) * 100.0;
     }
 
-    printf(COLOR_CYAN "╭────────────────────────────────────────────────────────────╮\n" COLOR_RESET);
-    printf(COLOR_CYAN "│" COLOR_BOLD "                      STATISTIK ARENA                       " COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET);
-    printf(COLOR_CYAN "├────────────────────────────────────────────────────────────┤\n" COLOR_RESET);
-    printf(COLOR_CYAN "│" COLOR_RESET "  Kapasitas Total : " COLOR_YELLOW "%-40zu" COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET, arena->capacity);
-    printf(COLOR_CYAN "│" COLOR_RESET "  Memori Terpakai : " COLOR_GREEN "%-40zu" COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET, arena->used);
-    printf(COLOR_CYAN "│" COLOR_RESET "  Sisa Memori     : " COLOR_GREEN "%-40zu" COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET, remaining);
-    printf(COLOR_CYAN "│" COLOR_RESET "  Efisiensi Arena : " COLOR_YELLOW "%-40.1f" COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET, efficiency);
-    printf(COLOR_CYAN "│" COLOR_RESET "  Jumlah Alokasi  : " COLOR_YELLOW "%-40zu" COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET, arena->alloc_count);
+    printf(COLOR_CYAN "╭───" COLOR_BOLD COLOR_GREEN "[ STATISTIK ARENA ]" COLOR_RESET COLOR_CYAN "───────────────────────────────────╮\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_RESET "  Kapasitas Total : " COLOR_YELLOW "%-38zu" COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET, arena->capacity);
+    printf(COLOR_CYAN "│" COLOR_RESET "  Memori Terpakai : " COLOR_GREEN "%-38zu" COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET, arena->used);
+    printf(COLOR_CYAN "│" COLOR_RESET "  Sisa Memori     : " COLOR_GREEN "%-38zu" COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET, remaining);
+    printf(COLOR_CYAN "│" COLOR_RESET "  Jumlah Alokasi  : " COLOR_YELLOW "%-38zu" COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET, arena->alloc_count);
+    
+    /* --- MEMORY GAUGE (Btop Style) --- */
+    printf(COLOR_CYAN "│" COLOR_RESET "  Mem Gauge       : [");
+    int bar_len = 30;
+    int fill = (int)(efficiency / 100.0 * bar_len);
+    for (int i = 0; i < bar_len; i++) {
+        if (i < fill) printf(COLOR_GREEN "█");
+        else printf(COLOR_GRAY "░");
+    }
+    printf(COLOR_RESET COLOR_CYAN "] %5.1f%%" COLOR_CYAN " │\n" COLOR_RESET, efficiency);
     printf(COLOR_CYAN "╰────────────────────────────────────────────────────────────╯\n" COLOR_RESET);
 }

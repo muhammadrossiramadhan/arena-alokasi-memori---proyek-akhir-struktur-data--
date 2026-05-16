@@ -24,7 +24,7 @@ static arena_offset_t alloc_node(Arena *arena, size_t elem_size,
     size_t total = sizeof(ArenaListNode) + elem_size;
     arena_offset_t node_off = arena_alloc(arena, total);
     if (node_off == ARENA_INVALID) {
-        fprintf(stderr, "[list] ERROR: Gagal alokasi node (arena penuh).\n");
+        /* fprintf(stderr, "[list] ERROR: Gagal alokasi node (arena penuh).\n"); */
         return ARENA_INVALID;
     }
 
@@ -58,8 +58,7 @@ void arena_list_init(ArenaList *list, size_t elem_size)
     list->tail_offset = ARENA_INVALID;
     list->length      = 0;
     list->elem_size   = elem_size;
-    printf("[list] Linked list diinisialisasi (elem_size=%zu byte).\n",
-           elem_size);
+    /* printf("[list] Linked list diinisialisasi...\n"); */
 }
 
 arena_offset_t arena_list_push_back(Arena *arena, ArenaList *list,
@@ -82,8 +81,7 @@ arena_offset_t arena_list_push_back(Arena *arena, ArenaList *list,
     }
 
     list->length++;
-    printf("[list] push_back  -> node@offset=%td (next=INVALID, length=%zu)\n",
-           new_off, list->length);
+    /* printf("[list] push_back...\n"); */
     return new_off;
 }
 
@@ -103,10 +101,7 @@ arena_offset_t arena_list_push_front(Arena *arena, ArenaList *list,
         list->tail_offset = new_off;
 
     list->length++;
-    printf("[list] push_front -> node@offset=%td (next=%td, length=%zu)\n",
-           new_off,
-           new_node->next,
-           list->length);
+    /* printf("[list] push_front...\n"); */
     return new_off;
 }
 
@@ -148,9 +143,9 @@ void arena_list_traverse(const Arena *arena, const ArenaList *list,
 void arena_list_print(const Arena *arena, const ArenaList *list,
                        void (*print_data)(const void *), const char *label)
 {
-    printf(COLOR_CYAN "\n╭─────────────────────────────────────────────────────────────╮\n" COLOR_RESET);
-    printf(COLOR_CYAN "│" COLOR_BOLD "  LINKED LIST: " COLOR_RESET "%-47s" COLOR_CYAN "│\n" COLOR_RESET, label ? label : "");
-    printf(COLOR_CYAN "├─────────────────────────────────────────────────────────────┤\n" COLOR_RESET);
+    (void)label; /* Menghilangkan warning unused parameter */
+
+    printf(COLOR_CYAN "\n╭───" COLOR_BOLD COLOR_GREEN "[ LINKED LIST ]" COLOR_RESET COLOR_CYAN "───────────────────────────────────────╮\n" COLOR_RESET);
     printf(COLOR_CYAN "│" COLOR_RESET "  Head offset: " COLOR_MAGENTA "%-6td" COLOR_RESET COLOR_CYAN "  Tail offset: " COLOR_MAGENTA "%-6td" COLOR_RESET COLOR_CYAN "  Length: " COLOR_GREEN "%-4zu" COLOR_RESET COLOR_CYAN "    │\n" COLOR_RESET,
            list->head_offset, list->tail_offset, list->length);
     printf(COLOR_CYAN "│" COLOR_RESET "  Elem size  : " COLOR_YELLOW "%-4zu" COLOR_RESET " byte(s)                                  " COLOR_CYAN "│\n" COLOR_RESET,
