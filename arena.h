@@ -11,6 +11,18 @@
 #define ARENA_ALIGNMENT     8          /* alignment default (bytes) */
 #define ARENA_INVALID      -1          /* sentinel: offset tidak valid */
 
+/* --- PALET WARNA ANSI (UNTUK BEAUTIFICATION TERMINAL) --- */
+#define COLOR_RESET   "\x1b[0m"
+#define COLOR_BOLD    "\x1b[1m"
+#define COLOR_RED     "\x1b[31m"   /* Untuk Error / Padding / NULL */
+#define COLOR_GREEN   "\x1b[32m"   /* Untuk Data Valid / Sukses    */
+#define COLOR_YELLOW  "\x1b[33m"   /* Untuk Indeks / Info Penting  */
+#define COLOR_BLUE    "\x1b[34m"
+#define COLOR_MAGENTA "\x1b[35m"   /* Untuk Offset Memory (Hex)    */
+#define COLOR_CYAN    "\x1b[36m"   /* Untuk Bingkai Tabel (Border) */
+#define COLOR_GRAY    "\x1b[90m"   /* Untuk Area Kosong (Unused)   */
+
+
 /* =========================================================
  *  TIPE DATA UTAMA
  * ========================================================= */
@@ -35,7 +47,7 @@ typedef struct {
 } Arena;
 
 /* =========================================================
- *  DEKLARASI FUNGSI API
+ *  DEKLARASI FUNGSI API 
  * ========================================================= */
 
 /**
@@ -112,8 +124,14 @@ void arena_destroy(Arena *arena);
  *
  * @param arena       arena yang divisualisasikan.
  * @param bytes_per_row  jumlah byte per baris pada grid (0 = default 16).
+ * @param limit_bytes batas maksimal byte yang ditampilkan (0 = tampilkan semua).
  */
-void arena_dump(const Arena *arena, size_t bytes_per_row);
+void arena_dump(const Arena *arena, size_t bytes_per_row, size_t limit_bytes);
+
+/**
+ * arena_stats  — tampilkan statistik efisiensi arena.
+ */
+void arena_stats(const Arena *arena);
 
 /**
  * arena_remaining  — jumlah byte yang masih tersedia.

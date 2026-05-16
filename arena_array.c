@@ -127,6 +127,12 @@ size_t arena_array_length(const Arena *arena, const ArenaArray *arr)
     return hdr ? hdr->length : 0;
 }
 
+arena_offset_t arena_array_data_offset(const Arena *arena, const ArenaArray *arr)
+{
+    ArenaArrayHeader *hdr = get_header(arena, arr);
+    return hdr ? hdr->data_offset : ARENA_INVALID;
+}
+
 void arena_array_print(const Arena *arena, const ArenaArray *arr,
                        void (*print_elem)(const void *), const char *label)
 {
@@ -136,18 +142,18 @@ void arena_array_print(const Arena *arena, const ArenaArray *arr,
         return;
     }
 
-    printf("\n┌─────────────────────────────────────────────────────┐\n");
-    printf("│  ARRAY: %-43s│\n", label ? label : "");
-    printf("├─────────────────────────────────────────────────────┤\n");
-    printf("│  Header offset : %-5td  │  Data offset : %-5td      │\n",
+    printf(COLOR_CYAN "\n╭─────────────────────────────────────────────────────╮\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_BOLD "  ARRAY: " COLOR_RESET "%-43s" COLOR_CYAN "│\n" COLOR_RESET, label ? label : "");
+    printf(COLOR_CYAN "├─────────────────────────────────────────────────────┤\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_RESET "  Header offset : " COLOR_MAGENTA "%-5td" COLOR_RESET COLOR_CYAN "  │  " COLOR_RESET "Data offset : " COLOR_MAGENTA "%-5td" COLOR_RESET COLOR_CYAN "      │\n" COLOR_RESET,
            arr->header_offset, hdr->data_offset);
-    printf("│  Kapasitas     : %-5zu  │  Terisi      : %-5zu      │\n",
+    printf(COLOR_CYAN "│" COLOR_RESET "  Kapasitas     : " COLOR_YELLOW "%-5zu" COLOR_RESET COLOR_CYAN "  │  " COLOR_RESET "Terisi      : " COLOR_GREEN "%-5zu" COLOR_RESET COLOR_CYAN "      │\n" COLOR_RESET,
            hdr->capacity, hdr->length);
-    printf("│  Elem size     : %-5zu byte(s)                      │\n",
+    printf(COLOR_CYAN "│" COLOR_RESET "  Elem size     : " COLOR_YELLOW "%-5zu" COLOR_RESET " byte(s)                      " COLOR_CYAN "│\n" COLOR_RESET,
            hdr->elem_size);
-    printf("├────────┬────────────────────────────────────────────┤\n");
-    printf("│ Index  │  Offset (arena)  │  Isi Data               │\n");
-    printf("├────────┼──────────────────┼─────────────────────────┤\n");
+    printf(COLOR_CYAN "├────────┬────────────────────────────────────────────┤\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_BOLD " Index  " COLOR_CYAN "│" COLOR_BOLD "  Offset (arena)  " COLOR_CYAN "│" COLOR_BOLD "  Isi Data               " COLOR_CYAN "│\n" COLOR_RESET);
+    printf(COLOR_CYAN "├────────┼──────────────────┼─────────────────────────┤\n" COLOR_RESET);
 
     uint8_t *data_base = (uint8_t *)arena_get(arena, hdr->data_offset);
 
@@ -155,7 +161,7 @@ void arena_array_print(const Arena *arena, const ArenaArray *arr,
         void *elem     = data_base + i * hdr->elem_size;
         ptrdiff_t off  = hdr->data_offset + (ptrdiff_t)(i * hdr->elem_size);
 
-        printf("│  [%3zu] │  0x%04tx          │  ", i, off);
+        printf(COLOR_CYAN "│  " COLOR_YELLOW "[%3zu]" COLOR_CYAN " │  " COLOR_MAGENTA "0x%04tX" COLOR_CYAN "          │  " COLOR_RESET, i, off);
         if (print_elem) {
             print_elem(elem);
         } else {
@@ -164,8 +170,8 @@ void arena_array_print(const Arena *arena, const ArenaArray *arr,
             for (size_t j = 0; j < hdr->elem_size && j < 8; j++)
                 printf("%02X ", b[j]);
         }
-        printf("\n");
+        printf(COLOR_CYAN " \n" COLOR_RESET);
     }
 
-    printf("└────────┴──────────────────┴─────────────────────────┘\n");
+    printf(COLOR_CYAN "╰────────┴──────────────────┴─────────────────────────╯\n" COLOR_RESET);
 }

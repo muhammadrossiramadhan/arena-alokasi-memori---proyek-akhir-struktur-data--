@@ -59,6 +59,19 @@ bool arena_stack_is_empty(const Arena *arena, const ArenaStack *stack) {
     return (hdr == NULL || hdr->top == 0);
 }
 
+void *arena_stack_get(const Arena *arena, const ArenaStack *stack, size_t index) {
+    ArenaStackHeader *hdr = get_header(arena, stack);
+    if (!hdr || index >= hdr->top) return NULL;
+
+    uint8_t *data_base = (uint8_t *)arena_get(arena, hdr->data_offset);
+    return (void *)(data_base + (index * hdr->elem_size));
+}
+
+size_t arena_stack_get_top(const Arena *arena, const ArenaStack *stack) {
+    ArenaStackHeader *hdr = get_header(arena, stack);
+    return hdr ? hdr->top : 0;
+}
+
 void arena_stack_print(const Arena *arena, const ArenaStack *stack, 
                        void (*print_elem)(const void *), const char *label) {
     ArenaStackHeader *hdr = get_header(arena, stack);

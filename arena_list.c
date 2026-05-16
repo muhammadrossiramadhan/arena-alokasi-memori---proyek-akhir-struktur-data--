@@ -148,20 +148,20 @@ void arena_list_traverse(const Arena *arena, const ArenaList *list,
 void arena_list_print(const Arena *arena, const ArenaList *list,
                        void (*print_data)(const void *), const char *label)
 {
-    printf("\n┌─────────────────────────────────────────────────────────────┐\n");
-    printf("│  LINKED LIST: %-47s│\n", label ? label : "");
-    printf("├─────────────────────────────────────────────────────────────┤\n");
-    printf("│  Head offset: %-6td  Tail offset: %-6td  Length: %-4zu    │\n",
+    printf(COLOR_CYAN "\n╭─────────────────────────────────────────────────────────────╮\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_BOLD "  LINKED LIST: " COLOR_RESET "%-47s" COLOR_CYAN "│\n" COLOR_RESET, label ? label : "");
+    printf(COLOR_CYAN "├─────────────────────────────────────────────────────────────┤\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_RESET "  Head offset: " COLOR_MAGENTA "%-6td" COLOR_RESET COLOR_CYAN "  Tail offset: " COLOR_MAGENTA "%-6td" COLOR_RESET COLOR_CYAN "  Length: " COLOR_GREEN "%-4zu" COLOR_RESET COLOR_CYAN "    │\n" COLOR_RESET,
            list->head_offset, list->tail_offset, list->length);
-    printf("│  Elem size  : %-4zu byte(s)                                  │\n",
+    printf(COLOR_CYAN "│" COLOR_RESET "  Elem size  : " COLOR_YELLOW "%-4zu" COLOR_RESET " byte(s)                                  " COLOR_CYAN "│\n" COLOR_RESET,
            list->elem_size);
-    printf("├────────┬──────────────┬──────────────┬───────────────────────┤\n");
-    printf("│ Index  │ Node Offset  │ Next Offset  │  Data                 │\n");
-    printf("├────────┼──────────────┼──────────────┼───────────────────────┤\n");
+    printf(COLOR_CYAN "├────────┬──────────────┬──────────────┬───────────────────────┤\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_BOLD " Index  " COLOR_CYAN "│" COLOR_BOLD " Node Offset  " COLOR_CYAN "│" COLOR_BOLD " Next Offset  " COLOR_CYAN "│" COLOR_BOLD "  Data                 " COLOR_CYAN "│\n" COLOR_RESET);
+    printf(COLOR_CYAN "├────────┼──────────────┼──────────────┼───────────────────────┤\n" COLOR_RESET);
 
     if (list->head_offset == ARENA_INVALID) {
-        printf("│                    (list kosong)                            │\n");
-        printf("└────────┴──────────────┴──────────────┴───────────────────────┘\n");
+        printf(COLOR_CYAN "│" COLOR_RED "                    (list kosong)                            " COLOR_CYAN "│\n" COLOR_RESET);
+        printf(COLOR_CYAN "╰────────┴──────────────┴──────────────┴───────────────────────╯\n" COLOR_RESET);
         return;
     }
 
@@ -172,12 +172,12 @@ void arena_list_print(const Arena *arena, const ArenaList *list,
         ArenaListNode *node = (ArenaListNode *)arena_get(arena, cur);
         void *data = (void *)(node + 1);
 
-        printf("│  [%3zu] │  0x%04tx      │  ", idx, cur);
+        printf(COLOR_CYAN "│  " COLOR_YELLOW "[%3zu]" COLOR_CYAN " │  " COLOR_MAGENTA "0x%04tX" COLOR_CYAN "      │  " COLOR_RESET, idx, cur);
 
         if (node->next == ARENA_INVALID)
-            printf("  (NULL)       │  ");
+            printf(COLOR_RED "  (NULL)       " COLOR_CYAN "│  " COLOR_RESET);
         else
-            printf("  0x%04tx      │  ", node->next);
+            printf(COLOR_MAGENTA "  0x%04tX      " COLOR_CYAN "│  " COLOR_RESET, node->next);
 
         if (print_data) {
             print_data(data);
@@ -190,14 +190,14 @@ void arena_list_print(const Arena *arena, const ArenaList *list,
 
         /* Cetak panah traversal (kecuali node terakhir) */
         if (node->next != ARENA_INVALID) {
-            printf("│        │      │           ↓              │                       │\n");
+            printf(COLOR_CYAN "│        │              │       ↓      │                       │\n" COLOR_RESET);
         }
 
         cur = node->next;
         idx++;
     }
 
-    printf("└────────┴──────────────┴──────────────┴───────────────────────┘\n");
+    printf(COLOR_CYAN "╰────────┴──────────────┴──────────────┴───────────────────────╯\n" COLOR_RESET);
 
     /* Visualisasi rantai offset */
     printf("\n  Traversal: ");

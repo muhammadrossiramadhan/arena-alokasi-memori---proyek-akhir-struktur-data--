@@ -206,54 +206,55 @@ double arena_usage_percent(const Arena *arena)
  * VISUALISASI: arena_dump
  * ========================================================= 
  */
-void arena_dump(const Arena *arena, size_t bytes_per_row)
+void arena_dump(const Arena *arena, size_t bytes_per_row, size_t limit_bytes)
 {
     assert(arena != NULL && "arena tidak boleh NULL");
 
     /* Default dibuat lebih lebar (32 kolom) agar tidak terlalu panjang ke bawah */
     if (bytes_per_row == 0) bytes_per_row = 32;
 
-    size_t total = arena->capacity;
+    size_t total = (limit_bytes > 0 && limit_bytes < arena->capacity) 
+                   ? limit_bytes : arena->capacity;
 
     /* ---- Header ---- */
     printf("\n");
-    printf("╔══════════════════════════════════════════════════════╗\n");
-    printf("║              ARENA MEMORY DUMP                       ║\n");
-    printf("╠══════════════════════════════════════════════════════╣\n");
-    printf("║  Kapasitas    : %6zu byte(s)                         ║\n",
+    printf(COLOR_CYAN "╭──────────────────────────────────────────────────────╮\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_BOLD "              ARENA MEMORY DUMP                       " COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET);
+    printf(COLOR_CYAN "├──────────────────────────────────────────────────────┤\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_RESET "  Kapasitas    : " COLOR_YELLOW "%6zu byte(s)" COLOR_RESET COLOR_CYAN "                         │\n" COLOR_RESET,
            arena->capacity);
-    printf("║  Terpakai     : %6zu byte(s)  (%5.1f%%)               ║\n",
+    printf(COLOR_CYAN "│" COLOR_RESET "  Terpakai     : " COLOR_GREEN "%6zu byte(s)" COLOR_RESET "  (%5.1f%%)" COLOR_CYAN "               │\n" COLOR_RESET,
            arena->used, arena_usage_percent(arena));
-    printf("║  Sisa         : %6zu byte(s)                         ║\n",
+    printf(COLOR_CYAN "│" COLOR_RESET "  Sisa         : " COLOR_GREEN "%6zu byte(s)" COLOR_RESET COLOR_CYAN "                         │\n" COLOR_RESET,
            arena_remaining(arena));
-    printf("║  Jml Alokasi  : %6zu                                 ║\n",
+    printf(COLOR_CYAN "│" COLOR_RESET "  Jml Alokasi  : " COLOR_YELLOW "%6zu" COLOR_RESET COLOR_CYAN "                                 │\n" COLOR_RESET,
            arena->alloc_count);
-    printf("╠══════════════════════════════════════════════════════╣\n");
-    printf("║  Legenda:                                            ║\n");
-    printf("║     ..   = bebas / unused                            ║\n");
-    printf("║    [##]  = byte terpakai (hex)                       ║\n");
-    printf("║    [X]   = padding alignment                         ║\n");
-    printf("║     ||   = batas area terpakai                       ║\n");
-    printf("╚══════════════════════════════════════════════════════╝\n");
+    printf(COLOR_CYAN "├──────────────────────────────────────────────────────┤\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_RESET "  Legenda:                                            " COLOR_CYAN "│\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_GRAY "     ..   " COLOR_RESET "= bebas / unused                            " COLOR_CYAN "│\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_GREEN "    [##]  " COLOR_RESET "= byte terpakai (hex)                       " COLOR_CYAN "│\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_RED "    [X]   " COLOR_RESET "= padding alignment                         " COLOR_CYAN "│\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_MAGENTA COLOR_BOLD "     ||   " COLOR_RESET "= batas area terpakai                       " COLOR_CYAN "│\n" COLOR_RESET);
+    printf(COLOR_CYAN "╰──────────────────────────────────────────────────────╯\n" COLOR_RESET);
 
     /* ---- Grid header kolom ---- */
-    printf("\n  Offset  |");
+    printf("\n  " COLOR_BOLD "Offset" COLOR_RESET "  |");
     for (size_t col = 0; col < bytes_per_row; col++) {
-        printf(" %02zu ", col);
+        printf(COLOR_YELLOW " %02zu " COLOR_RESET, col);
     }
-    printf(" | ASCII\n");
+    printf(" | " COLOR_BOLD "ASCII" COLOR_RESET "\n");
 
     /* Garis pemisah */
-    printf("----------+");
+    printf(COLOR_CYAN "──────────┼" COLOR_RESET);
     for (size_t col = 0; col < bytes_per_row; col++) {
-        printf("----");
+        printf(COLOR_CYAN "────" COLOR_RESET);
     }
-    printf("-+--------\n");
+    printf(COLOR_CYAN "─┼────────\n" COLOR_RESET);
 
     /* ---- Baris-baris grid ---- */
     for (size_t row = 0; row * bytes_per_row < total; row++) {
         size_t row_offset = row * bytes_per_row;
-        printf("  0x%04zx  |", row_offset);
+        printf("  " COLOR_MAGENTA "0x%04zx" COLOR_RESET "  |", row_offset);
 
         for (size_t col = 0; col < bytes_per_row; col++) {
             size_t idx = row_offset + col;
@@ -266,18 +267,18 @@ void arena_dump(const Arena *arena, size_t bytes_per_row)
 
             if (idx == arena->used) {
                 /* Penanda batas area terpakai */
-                printf(" || ");
+                printf(COLOR_MAGENTA COLOR_BOLD " || " COLOR_RESET);
             } else if (idx < arena->used) {
                 if (byte == 0xAB) {
                     /* Padding */
-                    printf("[X] ");
+                    printf(COLOR_RED "[X] " COLOR_RESET);
                 } else {
                     /* Data dengan kurung siku */
-                    printf("[%02X]", byte);
+                    printf(COLOR_GREEN "[%02X]" COLOR_RESET, byte);
                 }
             } else {
                 /* Area bebas dibuat sangat simpel (titik berjarak) */
-                printf(" .. ");
+                printf(COLOR_GRAY " .. " COLOR_RESET);
             }
         }
 
@@ -293,6 +294,33 @@ void arena_dump(const Arena *arena, size_t bytes_per_row)
         }
         printf("\n");
     }
+    
+    if (total < arena->capacity) {
+        printf("  ... (dump dibatasi %zu byte dari total %zu byte) ...\n", total, arena->capacity);
+    }
 
     printf("\n");
+}
+
+void arena_stats(const Arena *arena)
+{
+    if (!arena) return;
+    size_t remaining = arena->capacity - arena->used;
+
+    printf("\n");
+
+    double efficiency = 0.0;
+    if (arena->capacity > 0) {
+        efficiency = ((double)arena->used / arena->capacity) * 100.0;
+    }
+
+    printf(COLOR_CYAN "╭────────────────────────────────────────────────────────────╮\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_BOLD "                      STATISTIK ARENA                       " COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET);
+    printf(COLOR_CYAN "├────────────────────────────────────────────────────────────┤\n" COLOR_RESET);
+    printf(COLOR_CYAN "│" COLOR_RESET "  Kapasitas Total : " COLOR_YELLOW "%-40zu" COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET, arena->capacity);
+    printf(COLOR_CYAN "│" COLOR_RESET "  Memori Terpakai : " COLOR_GREEN "%-40zu" COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET, arena->used);
+    printf(COLOR_CYAN "│" COLOR_RESET "  Sisa Memori     : " COLOR_GREEN "%-40zu" COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET, remaining);
+    printf(COLOR_CYAN "│" COLOR_RESET "  Efisiensi Arena : " COLOR_YELLOW "%-40.1f" COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET, efficiency);
+    printf(COLOR_CYAN "│" COLOR_RESET "  Jumlah Alokasi  : " COLOR_YELLOW "%-40zu" COLOR_RESET COLOR_CYAN "│\n" COLOR_RESET, arena->alloc_count);
+    printf(COLOR_CYAN "╰────────────────────────────────────────────────────────────╯\n" COLOR_RESET);
 }

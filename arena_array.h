@@ -94,6 +94,14 @@ int arena_array_set(Arena *arena, ArenaArray *arr, size_t index, const void *ele
 size_t arena_array_length(const Arena *arena, const ArenaArray *arr);
 
 /**
+ * arena_array_data_offset  — ambil offset data elemen dari arena array.
+ *
+ * @param arena  arena yang digunakan.
+ * @param arr    handle array.
+ */
+arena_offset_t arena_array_data_offset(const Arena *arena, const ArenaArray *arr);
+
+/**
  * arena_array_print  — tampilkan isi array beserta offset setiap elemen.
  *
  * @param arena      arena yang digunakan.
