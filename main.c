@@ -211,9 +211,18 @@ void process_batch(Arena *arena, ArenaStack *stack, int batch_size)
 /* =========================================================
  * FUNGSI UTAMA PENGENDALI DEMO
  * ========================================================= */
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 int main(void)
 {
     /* Bersihkan terminal di awal agar layaknya membuka aplikasi TUI baru */
+    #ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8); 
+    SetConsoleCP(CP_UTF8);
+    #endif
+
     printf("\x1b[2J\x1b[H");
 
     printf(COLOR_CYAN "╭───" COLOR_BOLD COLOR_GREEN "[ INITIALIZATION ]" COLOR_RESET COLOR_CYAN "──────────────────────────────────╮\n" COLOR_RESET);
@@ -259,7 +268,7 @@ int main(void)
     clean_input_buffer();
     
     size_t dump_limit = (pilihan_dump == 2) ? 0 : 256;
-    arena_dump(arena, 16, dump_limit);
+    arena_dump(arena, 16, dump_limit, 0);
 
     if (dump_limit > 0 && arena->capacity > dump_limit) {
         printf(COLOR_YELLOW "\n[INFO] Dump dibatasi untuk kemudahan membaca. "
@@ -373,7 +382,7 @@ int main(void)
     pause_presentation();
 
     /* Tampilan Memory Terakhir Sebelum Dibuat Penuh */
-    arena_dump(arena, 16, dump_limit);
+    arena_dump(arena, 16, dump_limit, arena_array_length(arena, &arr_mhs));
 
     /* Jeda sebelum masuk ke tahap Eksperimen (Minggu 4) */
     pause_presentation();

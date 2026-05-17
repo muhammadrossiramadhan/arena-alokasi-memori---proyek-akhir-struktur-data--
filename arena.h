@@ -126,7 +126,7 @@ void arena_destroy(Arena *arena);
  * @param bytes_per_row  jumlah byte per baris pada grid (0 = default 16).
  * @param limit_bytes batas maksimal byte yang ditampilkan (0 = tampilkan semua).
  */
-void arena_dump(const Arena *arena, size_t bytes_per_row, size_t limit_bytes);
+void arena_dump(const Arena *arena, size_t bytes_per_row, size_t limit_bytes, size_t jumlah_mhs);
 
 /**
  * arena_stats  — tampilkan statistik efisiensi arena.

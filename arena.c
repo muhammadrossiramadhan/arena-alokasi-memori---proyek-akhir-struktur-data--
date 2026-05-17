@@ -197,7 +197,7 @@ double arena_usage_percent(const Arena *arena)
  * VISUALISASI: arena_dump
  * ========================================================= 
  */
-void arena_dump(const Arena *arena, size_t bytes_per_row, size_t limit_bytes)
+void arena_dump(const Arena *arena, size_t bytes_per_row, size_t limit_bytes, size_t jumlah_mhs)
 {
     assert(arena != NULL && "arena tidak boleh NULL");
 
@@ -206,6 +206,14 @@ void arena_dump(const Arena *arena, size_t bytes_per_row, size_t limit_bytes)
 
     size_t total = (limit_bytes > 0 && limit_bytes < arena->capacity) 
                    ? limit_bytes : arena->capacity;
+
+    // 1. Deklarasikan variabel sisa_byte dan slot_mhs
+    size_t sisa_byte;
+    size_t slot_mhs;
+
+    // 2. MASUKKAN RUMUS PERHITUNGANNYA DI SINI (Sebelum Printf)
+    sisa_byte = arena_remaining(arena);
+    slot_mhs  = sisa_byte / 28;
 
     /* ---- Header ---- */
     printf("\n");
@@ -219,6 +227,10 @@ void arena_dump(const Arena *arena, size_t bytes_per_row, size_t limit_bytes)
            arena_remaining(arena));
     printf(COLOR_CYAN "│" COLOR_RESET "  Jml Alokasi  : " COLOR_YELLOW "%6zu" COLOR_RESET COLOR_CYAN "                                 │\n" COLOR_RESET,
            arena->alloc_count);
+    printf(COLOR_CYAN "│" COLOR_RESET "  Jml Mhs      : " COLOR_GREEN "%6zu" COLOR_RESET COLOR_CYAN "                                 │\n" COLOR_RESET,
+           jumlah_mhs);
+    printf(COLOR_CYAN "│" COLOR_RESET "  Sisa Slot Mhs: " COLOR_YELLOW "%6zu data" COLOR_RESET COLOR_CYAN "                            │\n" COLOR_RESET,
+           slot_mhs);
     printf(COLOR_CYAN "├──────────────────────────────────────────────────────┤\n" COLOR_RESET);
     printf(COLOR_CYAN "│" COLOR_RESET "  Legenda:                                            " COLOR_CYAN "│\n" COLOR_RESET);
     printf(COLOR_CYAN "│" COLOR_GRAY "     ..   " COLOR_RESET "= bebas / unused                            " COLOR_CYAN "│\n" COLOR_RESET);
